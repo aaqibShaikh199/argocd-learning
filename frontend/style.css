@@ -1,0 +1,133 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #03040c;
+  color: #e8eefc;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  overflow: hidden;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stars,
+.stars-2,
+.nebula {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stars {
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 80px 120px, #dce7ff, transparent),
+    radial-gradient(1.5px 1.5px at 160px 80px, #fff, transparent),
+    radial-gradient(1px 1px at 240px 200px, #c9d7ff, transparent),
+    radial-gradient(1px 1px at 320px 40px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 400px 160px, #fff, transparent),
+    radial-gradient(1px 1px at 480px 90px, #dce7ff, transparent);
+  background-size: 520px 240px;
+  opacity: 0.85;
+}
+
+.stars-2 {
+  background-image:
+    radial-gradient(1px 1px at 40px 70px, #fff, transparent),
+    radial-gradient(1px 1px at 140px 180px, #bcd0ff, transparent),
+    radial-gradient(1px 1px at 260px 20px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 360px 140px, #fff, transparent);
+  background-size: 420px 220px;
+  opacity: 0.45;
+}
+
+.nebula {
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(88, 42, 160, 0.28), transparent 42%),
+    radial-gradient(ellipse at 80% 70%, rgba(20, 70, 160, 0.25), transparent 46%),
+    radial-gradient(ellipse at 50% 50%, rgba(255, 170, 60, 0.08), transparent 36%);
+}
+
+header {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 28px 16px 8px;
+}
+
+header h1 {
+  margin: 0;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 1.4rem;
+}
+
+header p {
+  margin: 8px 0 0;
+  color: #9fb0d4;
+  font-size: 0.92rem;
+}
+
+.stage {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 560px);
+  height: min(92vw, 560px);
+  margin-top: 8px;
+}
+
+.slot,
+.sun-system,
+.earth-system,
+.mars-system,
+.jupiter-system,
+.moon-system {
+  position: absolute;
+  inset: 0;
+}
+
+.sun-system {
+  display: grid;
+  place-items: center;
+}
+
+.status {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 16px;
+  list-style: none;
+  padding: 0 16px 24px;
+  margin: 8px 0 0;
+  color: #b7c4e3;
+  font-size: 0.82rem;
+}
+
+.status li::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #6b7280;
+}
+
+.status li.ok::before {
+  background: #4ade80;
+}
+
+.status li.fail::before {
+  background: #f87171;
+}

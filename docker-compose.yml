@@ -1,0 +1,51 @@
+services:
+  sun:
+    build: ./sun
+    networks:
+      solar:
+        aliases:
+          - sun.sun.svc.cluster.local
+
+  earth:
+    build: ./earth
+    networks:
+      solar:
+        aliases:
+          - earth.earth.svc.cluster.local
+
+  moon:
+    build: ./moon
+    networks:
+      solar:
+        aliases:
+          - moon.moon.svc.cluster.local
+
+  mars:
+    build: ./mars
+    networks:
+      solar:
+        aliases:
+          - mars.mars.svc.cluster.local
+
+  jupiter:
+    build: ./jupiter
+    networks:
+      solar:
+        aliases:
+          - jupiter.jupiter.svc.cluster.local
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - sun
+      - earth
+      - moon
+      - mars
+      - jupiter
+    networks:
+      - solar
+
+networks:
+  solar:

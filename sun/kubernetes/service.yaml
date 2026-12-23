@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sun
+  namespace: sun
+  labels:
+    app: sun
+spec:
+  selector:
+    app: sun
+  ports:
+    - port: 80
+      targetPort: 80
+  type: ClusterIP

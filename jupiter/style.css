@@ -1,0 +1,47 @@
+/* Change Jupiter's color, size, and rotation speed here. */
+
+.jupiter {
+  background: repeating-linear-gradient(
+    to bottom,
+    #d8b07a 0 8px,
+    #c48a4a 8px 14px,
+    #e6c08a 14px 22px,
+    #b87333 22px 28px
+  );
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  box-shadow: 0 0 16px rgba(216, 176, 122, 0.7);
+}
+
+.jupiter-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 440px;
+  height: 440px;
+  margin-top: -220px;
+  margin-left: -220px;
+  border: 1px dashed rgba(230, 192, 138, 0.22);
+  border-radius: 50%;
+  animation: jupiter-orbit 26s linear infinite;
+}
+
+.jupiter-anchor {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 62px;
+  height: 62px;
+  margin-left: -31px;
+  margin-top: -31px;
+}
+
+@keyframes jupiter-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

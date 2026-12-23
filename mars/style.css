@@ -1,0 +1,41 @@
+/* Change Mars's color, size, and rotation speed here. */
+
+.mars {
+  background-color: #c1440e;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(193, 68, 14, 0.8);
+}
+
+.mars-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 320px;
+  height: 320px;
+  margin-top: -160px;
+  margin-left: -160px;
+  border: 1px dashed rgba(255, 140, 90, 0.25);
+  border-radius: 50%;
+  animation: mars-orbit 16s linear infinite;
+}
+
+.mars-anchor {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+}
+
+@keyframes mars-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

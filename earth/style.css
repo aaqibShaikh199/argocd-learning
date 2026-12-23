@@ -1,0 +1,41 @@
+/* Change Earth's color, size, and rotation speed here. */
+
+.earth {
+  background-color: blue;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(80, 160, 255, 0.8);
+}
+
+.earth-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220px;
+  height: 220px;
+  margin-top: -110px;
+  margin-left: -110px;
+  border: 1px dashed rgba(140, 190, 255, 0.28);
+  border-radius: 50%;
+  animation: orbit 10s linear infinite;
+}
+
+.earth-anchor {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  margin-top: -20px;
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
