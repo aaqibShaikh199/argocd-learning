@@ -1,0 +1,139 @@
+name: Deploy Solar System to EKS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - "sun/**"
+      - "earth/**"
+      - "moon/**"
+      - "mars/**"
+      - "jupiter/**"
+      - "scripts/deploy-eks.sh"
+      - ".github/workflows/deploy-eks.yaml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: eks-aaqib-argocd-cluster
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-south-1
+  AWS_ROLE_ARN: arn:aws:iam::315595832497:role/github-actions-argocd-learning-deploy
+  EKS_CLUSTER_NAME: aaqib-argocd-cluster
+  ECR_REGISTRY: 315595832497.dkr.ecr.ap-south-1.amazonaws.com
+  IMAGE_TAG: ${{ github.sha }}
+  REPLICAS: "1"
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.changed.outputs.services }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect services to build
+        id: changed
+        run: |
+          set -euo pipefail
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo 'services=["sun","earth","moon","mars","jupiter","frontend"]' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          BEFORE="${{ github.event.before }}"
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            BEFORE="${{ github.sha }}^"
+          fi
+
+          CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}" || true)
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          if echo "$CHANGED" | grep -Eq '^(scripts/deploy-eks.sh|\.github/workflows/deploy-eks.yaml)$'; then
+            echo 'services=["sun","earth","moon","mars","jupiter","frontend"]' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          SERVICES=()
+          for service in sun earth moon mars jupiter frontend; do
+            if echo "$CHANGED" | grep -Eq "^${service}/"; then
+              SERVICES+=("$service")
+            fi
+          done
+
+          if [ ${#SERVICES[@]} -eq 0 ]; then
+            echo "services=[]" >> "$GITHUB_OUTPUT"
+          else
+            JSON=$(printf '%s\n' "${SERVICES[@]}" | jq -R . | jq -s -c .)
+            echo "services=$JSON" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: detect
+    if: needs.detect.outputs.services != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJson(needs.detect.outputs.services) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and push ${{ matrix.service }}
+        uses: docker/build-push-action@v7
+        with:
+          context: ./${{ matrix.service }}
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.ECR_REGISTRY }}/solar-system-${{ matrix.service }}:${{ env.IMAGE_TAG }}
+            ${{ env.ECR_REGISTRY }}/solar-system-${{ matrix.service }}:latest
+
+  deploy:
+    needs: [detect, build]
+    if: needs.detect.outputs.services != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v5
+        with:
+          version: v1.37.0
+
+      - name: Deploy to EKS
+        env:
+          SERVICES_JSON: ${{ needs.detect.outputs.services }}
+        run: |
+          chmod +x scripts/deploy-eks.sh
+          export SERVICES_TO_UPDATE
+          SERVICES_TO_UPDATE="$(echo "$SERVICES_JSON" | jq -r '.[]' | tr '\n' ' ')"
+          ./scripts/deploy-eks.sh
